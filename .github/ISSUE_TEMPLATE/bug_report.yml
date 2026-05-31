@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a problem with magnus
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: A clear description of the bug, including the exact command you ran.
+      placeholder: |
+        $ magnus "https://…" --json
+        …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `magnus doctor --json`
+      render: json
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: magnus version
+      description: Output of `magnus --version`
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Linux, macOS, Windows]
+    validations:
+      required: true
