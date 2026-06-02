@@ -1,0 +1,28 @@
+# magnus
+
+> Universal yt-dlp media downloader + Apify social-capture pipeline. Agent-native CLI for
+> humans and AI agents on Linux, macOS, and Windows.
+
+## Usage
+
+- Discover commands: `magnus manifest --json`
+- Machine output on any command: `--json` (stable versioned envelope on stdout)
+- Skip prompts: `--yes` (also non-interactive whenever stdout is not a TTY)
+- MCP server for agents: `magnus mcp`
+
+## Commands
+
+- `magnus <url>` — download, auto-detecting platform and audio/video mode
+- `magnus audio <url> [--soundtrack]` — force MP3 audio extraction
+- `magnus batch <file|->` — download a list of URLs (stdin with `-`)
+- `magnus capture <instagram|tiktok|youtube>` — bulk-ingest saved posts (canary + budget gated)
+- `magnus stats` — download history by platform/date
+- `magnus config <get|set|list|path>` — manage configuration
+- `magnus doctor` — verify yt-dlp, ffmpeg, Apify token, bgutil PO-token provider
+- `magnus manifest` — machine-readable command/flag/exit-code catalog
+- `magnus mcp` — stdio MCP server
+
+## Docs
+
+- Agent guide: AGENTS.md
+- Readme: README.md
