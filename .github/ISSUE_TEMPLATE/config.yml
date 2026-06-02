@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/eduardoborjas/magnus-cli/security/policy
+    url: https://github.com/aedneth/magnus-cli/security/policy
     about: Please report security issues privately per SECURITY.md, not as public issues.
   - name: Commercial license inquiry
     url: mailto:eduardoa.borjas@gmail.com

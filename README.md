@@ -4,7 +4,8 @@
 
 **Universal `yt-dlp` media downloader + Apify-driven social-capture pipeline — built for humans *and* terminal AI agents.**
 
-[![CI](https://github.com/eduardoborjas/magnus-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/eduardoborjas/magnus-cli/actions/workflows/ci.yml)
+[![CI](https://github.com/aedneth/magnus-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/aedneth/magnus-cli/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/magnus.svg)](https://www.npmjs.com/package/magnus)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-blue.svg)](#license)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
 
@@ -67,6 +68,14 @@ magnus config list                               # show resolved config
 
 > **Tip:** always quote URLs containing `&`, or your shell will background the command.
 
+## Why magnus?
+
+**vs raw `yt-dlp`:** Every platform needs different flags, different output paths, and different post-processing. Magnus encodes those rules once — `music.youtube.com` always goes to `~/Music/YT Music/`, YouTube video always goes to `~/Videos/Social Media/YouTube/`, TikTok always strips the watermark — so you type one command and get the right file, in the right place, every time. It also wraps every operation in a clean JSON envelope, making `yt-dlp`-backed workflows scriptable and CI-safe.
+
+**vs browser extensions:** Browser extensions are one-at-a-time, TTY-dependent, and invisible to scripts and agents. Magnus runs headless, accepts URLs from stdin, and pipelines into `jq`, shell scripts, Claude Code, and CI jobs. `cat urls.txt | magnus batch - --json` is a valid production command.
+
+**vs manual Apify runs:** Apify's web UI has no spend controls, no resume capability, and returns raw JSON with no rendering. Magnus adds a `$40-abort / $50-hard-cap` canary gate, per-platform SQLite resume queues (restart any run from where it stopped), and renders results directly into CKIS/Obsidian Markdown — one command from saved posts to vault notes.
+
 ## Configuration
 
 Config lives under XDG paths (`~/.config/magnus/` on Linux):
@@ -79,6 +88,15 @@ Config lives under XDG paths (`~/.config/magnus/` on Linux):
 magnus config path            # print the resolved config directory
 magnus config set capture.budgetHardCapUsd 50
 ```
+
+## Roadmap
+
+- [x] **v0.1.0** — download core (ordered platform detection, audio/video flag sets, output-folder map), Apify capture pipeline (SQLite queues, canary, spend caps, CKIS Markdown), full agent-native layer (`--json`, `--yes`, manifest, MCP server), dual AGPL-3.0 + commercial license
+- [ ] **v0.2.0** — interactive Ink v5 TUI: live progress bars, download spinners, capture cost dashboard
+- [ ] **v0.3.0** — `magnus doctor` full auto-fix mode, `npm publish` pipeline, first public npm release
+- [ ] **v0.4.0** — playlist support, concurrent download pool, per-item retry with back-off
+- [ ] **v0.5.0** — capture queue management TUI, per-actor Apify cost breakdown, queue drain/pause commands
+- [ ] **v1.0.0** — stable public API, full docs site, public launch
 
 ## License
 

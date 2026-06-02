@@ -5,7 +5,7 @@ Thanks for your interest in improving Magnus! This guide covers the basics.
 ## Development setup
 
 ```bash
-git clone https://github.com/eduardoborjas/magnus-cli.git
+git clone https://github.com/aedneth/magnus-cli.git
 cd magnus-cli
 npm install
 npm run build
