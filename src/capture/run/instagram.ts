@@ -68,10 +68,18 @@ async function processBatch(
       spentUsd += run.costUsd;
 
       const byUrl = new Map<string, Record<string, unknown>>();
-      for (const it of run.items) byUrl.set(String(it.url ?? '').replace(/\/?$/, '/'), it);
+      const byShortCode = new Map<string, Record<string, unknown>>();
+      for (const it of run.items) {
+        byUrl.set(String(it.url ?? '').replace(/\/?$/, '/'), it);
+        const sc = String(it.shortCode ?? it.id ?? '');
+        if (sc) byShortCode.set(sc, it);
+      }
+
+      const scFromUrl = (u: string) => u.match(/\/(p|reel|tv)\/([A-Za-z0-9_-]+)/)?.[2] ?? null;
 
       for (const u of urls) {
-        const item = byUrl.get(u.replace(/\/?$/, '/'));
+        const sc = scFromUrl(u);
+        const item = byUrl.get(u.replace(/\/?$/, '/')) ?? (sc ? byShortCode.get(sc) : undefined);
         if (!item) {
           markStatus(db, 'ig_queue', u, 'failed', 'no_dataset_item');
           failed++;
@@ -132,21 +140,28 @@ export async function runInstagram(ctx: CommandContext): Promise<CaptureSummary>
   }
 
   const { budgetAbortUsd: abortUsd, budgetHardCapUsd: hardCapUsd, canarySize, igBatch } = ctx.config.capture;
-  const ceiling = (ctx.opts.budgetCap as number | undefined) ?? hardCapUsd;
+  const rawCap = ctx.opts.budgetCap;
+  const ceiling = rawCap !== undefined ? parseFloat(String(rawCap)) : hardCapUsd;
+  const limitOpt = ctx.opts.limit !== undefined ? parseInt(String(ctx.opts.limit), 10) : undefined;
   const client = makeClient();
 
   let processed = 0;
   let failed = 0;
   let collisions = 0;
+  let remaining = limitOpt;
 
   // Canary ALWAYS runs first; --yes only bypasses the abort on projection overage.
-  const sample = sampleRows(db, canarySize);
+  const canarycap = Math.min(canarySize, remaining ?? canarySize);
+  const sample = sampleRows(db, canarycap);
+  let ratePerUrl = 0;
   if (sample.length > 0) {
     const r = await processBatch(vault, db, client, sample);
     processed += r.processed;
     failed += r.failed;
     collisions += r.collisions;
+    if (remaining !== undefined) remaining -= sample.length;
     const projection = projectCost(sample.length, r.spentUsd, pending);
+    ratePerUrl = sample.length > 0 ? r.spentUsd / sample.length : 0;
     ctx.log.info(
       `Canary: ${sample.length} URLs cost $${r.spentUsd.toFixed(4)} → projected $${projection.projectedCostUsd.toFixed(2)} for ${pending}.`,
     );
@@ -154,13 +169,17 @@ export async function runInstagram(ctx: CommandContext): Promise<CaptureSummary>
   }
 
   for (;;) {
-    assertWithinBudget(budgetState(db, abortUsd, hardCapUsd));
-    const rows = sampleRows(db, igBatch);
+    if (remaining !== undefined && remaining <= 0) break;
+    const batchSize = Math.min(igBatch, remaining ?? igBatch);
+    const projectedBatch = batchSize * ratePerUrl;
+    assertWithinBudget(budgetState(db, abortUsd, hardCapUsd), projectedBatch);
+    const rows = sampleRows(db, batchSize);
     if (rows.length === 0) break;
     const r = await processBatch(vault, db, client, rows);
     processed += r.processed;
     failed += r.failed;
     collisions += r.collisions;
+    if (remaining !== undefined) remaining -= rows.length;
     ctx.log.info(`Instagram: ${processed} processed, $${igSpend(db).toFixed(2)} spent.`);
   }
 

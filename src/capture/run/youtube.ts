@@ -111,8 +111,10 @@ export async function runYouTube(ctx: CommandContext): Promise<CaptureSummary> {
     return { platform: 'youtube', enqueued, processed: 0, failed: 0, spentUsd: 0, collisions: 0 };
   }
 
+  const limitOpt = ctx.opts.limit !== undefined ? parseInt(String(ctx.opts.limit), 10) : undefined;
+
   // Write the pending batch file and run yt-dlp (subs + info.json only, $0).
-  const batchUrls = pendingUrls(db, 'yt_queue');
+  const batchUrls = pendingUrls(db, 'yt_queue', limitOpt);
   const batchFile = join(work, 'batch.txt');
   mkdirSync(work, { recursive: true });
   writeFileSync(batchFile, batchUrls.join('\n'), 'utf8');
@@ -132,6 +134,10 @@ export async function runYouTube(ctx: CommandContext): Promise<CaptureSummary> {
         hint: 'Install yt-dlp; capture YouTube needs it on PATH.',
       });
     }
+    throw new MagnusError(`yt-dlp failed to start: ${(err as Error).message}`, {
+      code: ExitCode.Network,
+      errorCode: 'E_YTDLP_ERROR',
+    });
   }
 
   // Render each video from its info.json + best transcript.

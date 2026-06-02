@@ -106,11 +106,12 @@ async function execute(
  * `magnus <url>` form and route to the default `download` command.
  */
 function injectDefaultCommand(argv: string[]): string[] {
+  if (argv.length < 2) return argv;
   const rest = argv.slice(2);
   const firstNonFlag = rest.find((a) => !a.startsWith('-'));
   if (!firstNonFlag) return argv;
   if (findCommand(firstNonFlag)) return argv;
-  return [argv[0]!, argv[1]!, 'download', ...rest];
+  return [argv[0] as string, argv[1] as string, 'download', ...rest];
 }
 
 export async function main(argv = process.argv): Promise<void> {
@@ -142,5 +143,5 @@ export async function main(argv = process.argv): Promise<void> {
 
 main().catch((err) => {
   process.stderr.write(`fatal: ${(err as Error).message}\n`);
-  process.exit(ExitCode.Error);
+  process.exitCode = ExitCode.Error;
 });

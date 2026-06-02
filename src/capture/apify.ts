@@ -54,12 +54,19 @@ export async function runActor(
   }
   const { items } = await client.dataset(run.defaultDatasetId).listItems();
   const stats = (run as unknown as { usageTotalUsd?: number; stats?: { costInUsd?: number } });
-  const costUsd = stats.usageTotalUsd ?? stats.stats?.costInUsd ?? 0;
+  const costUsd = stats.usageTotalUsd ?? stats.stats?.costInUsd;
+  if (costUsd === undefined) {
+    // Apify renamed or removed the cost fields. Recording $0 means the budget
+    // guard will not fire — investigate and update the field names above.
+    process.stderr.write(
+      `[magnus] warn: Apify cost fields absent on run ${run.id}; recording $0. Budget guard may not trip.\n`,
+    );
+  }
   return {
     status: run.status,
     datasetId: run.defaultDatasetId,
     runId: run.id,
-    costUsd,
+    costUsd: costUsd ?? 0,
     items: items as Array<Record<string, unknown>>,
   };
 }
