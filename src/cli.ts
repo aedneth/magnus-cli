@@ -41,11 +41,14 @@ function toGlobalOptions(raw: Record<string, unknown>): GlobalOptions {
   };
 }
 
+// process.exit() tears down the process before stdout drains on some platforms
+// (macOS + Node 20 in particular). Setting process.exitCode and returning lets
+// the event loop flush the pipe buffer before the process terminates naturally.
 async function execute(
   cmd: Command,
   positionals: string[],
   rawOpts: Record<string, unknown>,
-): Promise<never> {
+): Promise<void> {
   const globals = toGlobalOptions(rawOpts);
   const mode = resolveMode(globals);
   const log = new Logger(mode);
@@ -74,7 +77,7 @@ async function execute(
     } else if (result.human) {
       process.stdout.write(result.human + '\n');
     }
-    process.exit(exitCode);
+    process.exitCode = exitCode;
   } catch (err) {
     const e = err instanceof MagnusError ? err : new MagnusError((err as Error).message);
     if (mode.json) {
@@ -94,7 +97,7 @@ async function execute(
       log.error(e.message);
       if (e.hint) log.info(e.hint);
     }
-    process.exit(e.code);
+    process.exitCode = e.code;
   }
 }
 
