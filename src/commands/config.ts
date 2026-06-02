@@ -38,7 +38,6 @@ async function runConfig(ctx: CommandContext): Promise<CommandResult> {
     case undefined:
     case 'list': {
       const cfg = loadConfig(override);
-      ctx.log.info(JSON.stringify(cfg, null, 2));
       return { data: cfg, human: JSON.stringify(cfg, null, 2) };
     }
     case 'path': {

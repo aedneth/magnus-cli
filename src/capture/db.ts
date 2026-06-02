@@ -5,16 +5,17 @@ import { dbFile } from '../config/paths.js';
 
 export type DB = Database.Database;
 
-let cached: DB | null = null;
+const dbCache = new Map<string, DB>();
 
-/** Open (and memoize) the magnus SQLite database, creating all tables. */
+/** Open (and memoize by path) the magnus SQLite database, creating all tables. */
 export function openDb(file = dbFile()): DB {
-  if (cached) return cached;
+  const existing = dbCache.get(file);
+  if (existing) return existing;
   if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
   const db = new Database(file);
   db.pragma('journal_mode = WAL');
   migrate(db);
-  cached = db;
+  dbCache.set(file, db);
   return db;
 }
 

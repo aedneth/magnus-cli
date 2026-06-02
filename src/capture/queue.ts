@@ -2,6 +2,7 @@ import type { DB } from './db.js';
 import type { IgUrl } from './sources.js';
 
 export type QueueStatus = 'pending' | 'running' | 'done' | 'failed';
+export type QueueTable = 'ig_queue' | 'tt_queue' | 'yt_queue';
 
 /** Per-platform resume queue. Survives mid-run aborts; pending rows resume. */
 
@@ -27,22 +28,29 @@ export function enqueueSimple(db: DB, table: 'tt_queue' | 'yt_queue', urls: stri
   return tx(urls);
 }
 
-export function pendingCount(db: DB, table: string): number {
+export function pendingCount(db: DB, table: QueueTable): number {
   const row = db.prepare(`SELECT COUNT(*) AS c FROM ${table} WHERE status='pending'`).get() as {
     c: number;
   };
   return row.c;
 }
 
-export function pendingUrls(db: DB, table: string, limit?: number): string[] {
-  const sql =
-    `SELECT url FROM ${table} WHERE status='pending'` + (limit ? ` LIMIT ${Number(limit)}` : '');
-  return (db.prepare(sql).all() as Array<{ url: string }>).map((r) => r.url);
+export function pendingUrls(db: DB, table: QueueTable, limit?: number): string[] {
+  if (limit !== undefined) {
+    return (
+      db
+        .prepare(`SELECT url FROM ${table} WHERE status='pending' LIMIT ?`)
+        .all(limit) as Array<{ url: string }>
+    ).map((r) => r.url);
+  }
+  return (
+    db.prepare(`SELECT url FROM ${table} WHERE status='pending'`).all() as Array<{ url: string }>
+  ).map((r) => r.url);
 }
 
 export function markStatus(
   db: DB,
-  table: string,
+  table: QueueTable,
   url: string,
   status: QueueStatus,
   error?: string,
@@ -57,6 +65,6 @@ export function markStatus(
  * Recovery: any row left in 'running' from a killed process is reset to
  * 'pending' so the next run picks it back up. Call at queue startup.
  */
-export function recoverRunning(db: DB, table: string): number {
+export function recoverRunning(db: DB, table: QueueTable): number {
   return db.prepare(`UPDATE ${table} SET status='pending' WHERE status='running'`).run().changes;
 }
