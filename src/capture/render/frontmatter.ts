@@ -1,6 +1,6 @@
 import { stringify } from 'yaml';
 
-export type TranscriptSource = 'native' | 'auto-subs' | 'unavailable';
+export type TranscriptSource = 'native' | 'auto-subs' | 'recmp3-whisper' | 'unavailable';
 export type CaptureSource = 'instagram' | 'tiktok' | 'youtube';
 
 /**

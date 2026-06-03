@@ -43,9 +43,11 @@ See [`AGENTS.md`](./AGENTS.md) for the agent integration guide.
 ## Install
 
 ```bash
-npm install -g magnus
-# or: pnpm add -g magnus
+npm install -g @aedneth/magnus-cli
+# or: pnpm add -g @aedneth/magnus-cli
 ```
+
+The installed binary is `magnus`.
 
 Magnus shells out to **`yt-dlp`** and **`ffmpeg`** — install those too, then verify:
 
@@ -62,9 +64,26 @@ magnus audio "https://…" --soundtrack            # → ~/Music/YT Music/Soundt
 magnus batch urls.txt                            # one URL per line (use - for stdin)
 
 magnus capture instagram --input ./ig_saved/     # bulk-ingest saved posts (canary-gated)
+magnus capture instagram --watch                 # record what you're watching → CKIS note
 magnus stats                                     # download history by platform
 magnus config list                               # show resolved config
 ```
+
+### `capture --watch` — record what you're watching
+
+When you're already playing a saved reel/TikTok, `--watch` captures the
+**system-audio monitor** via [recmp3](https://github.com/aedneth/recmp3-cli),
+transcribes it (Groq Whisper — $0 Apify), and files one CKIS note with
+`transcript_source: recmp3-whisper`:
+
+```bash
+magnus capture instagram --watch                 # press ENTER when the reel ends
+magnus capture tiktok --watch \                  # headless / scriptable
+  --url https://www.tiktok.com/@user/video/123 --author user --duration 45
+```
+
+Source auto-detects the `.monitor` device; override with `--source` or
+`RECMP3_SOURCE`. Notes land in `<vault>/00-inbox/`.
 
 > **Tip:** always quote URLs containing `&`, or your shell will background the command.
 
@@ -92,11 +111,14 @@ magnus config set capture.budgetHardCapUsd 50
 ## Roadmap
 
 - [x] **v0.1.0** — download core (ordered platform detection, audio/video flag sets, output-folder map), Apify capture pipeline (SQLite queues, canary, spend caps, CKIS Markdown), full agent-native layer (`--json`, `--yes`, manifest, MCP server), dual AGPL-3.0 + commercial license
-- [ ] **v0.2.0** — interactive Ink v5 TUI: live progress bars, download spinners, capture cost dashboard
-- [ ] **v0.3.0** — `magnus doctor` full auto-fix mode, `npm publish` pipeline, first public npm release
-- [ ] **v0.4.0** — playlist support, concurrent download pool, per-item retry with back-off
-- [ ] **v0.5.0** — capture queue management TUI, per-actor Apify cost breakdown, queue drain/pause commands
-- [ ] **v1.0.0** — stable public API, full docs site, public launch
+- [x] **v1.0.0** — `capture --watch` (real-time recmp3 system-audio capture → CKIS notes), published to npm as `@aedneth/magnus-cli`
+- [ ] **v1.1.0** — playlist support, concurrent download pool, per-item retry with back-off
+- [ ] **v1.2.0** — capture queue management commands (drain/pause), per-actor Apify cost breakdown
+- [ ] **future** — full docs site
+
+> The interactive Ink TUI from earlier plans was dropped in favor of streaming
+> the downloader's native progress and a clean `--json` contract — see
+> `.brain/decisions/2026-06-03-no-ink-tui-streaming-stdout.md`.
 
 ## License
 
