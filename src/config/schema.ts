@@ -22,6 +22,10 @@ export const captureSchema = z.object({
   canarySize: z.number().int().positive().default(20),
   igBatch: z.number().int().positive().default(250),
   ttBatch: z.number().int().positive().default(200),
+  /** Inbox subdirectory within the vault where `capture --watch` notes land. */
+  inboxSubdir: z.string().default('00-inbox'),
+  /** PulseAudio monitor source for `capture --watch`. Null → auto-detect via `recmp3 sources`. */
+  recmp3Source: z.string().nullable().default(null),
 });
 
 export const ytdlpSchema = z.object({
